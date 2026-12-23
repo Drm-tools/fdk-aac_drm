@@ -13,14 +13,16 @@ jobs:
     steps:
       - name: Checkout sources
         uses: actions/checkout@v6
+      - name: Install player and test dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libcurl4-openssl-dev libsdl2-dev ffmpeg
       - name: Build
         run: |
           ./autogen.sh
-          ./configure --enable-example
+          ./configure --enable-example --enable-player
           make -j$(nproc) CFLAGS="-g -O2 -Werror" CXXFLAGS="-g -O2 -Werror"
       - name: Run tests
         run: |
-          sudo apt-get update && sudo apt-get install --no-install-recommends ffmpeg
+          python3 test/test-player.py
           ./test/run-test.sh
 
   linux-cmake:

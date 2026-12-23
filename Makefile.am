@@ -84,8 +84,17 @@ libfdk_aac_la_LDFLAGS = -version-info @FDK_AAC_VERSION@ -no-undefined \
 libfdk_xhe_aac_la_LDFLAGS = -version-info @FDK_XHE_AAC_VERSION@ -no-undefined \
     -export-symbols $(top_srcdir)/fdk-xhe-aac.sym
 
+bin_PROGRAMS =
+
+if PLAYER
+bin_PROGRAMS += aac-play$(EXEEXT)
+aac_play_SOURCES = aac-play.c
+aac_play_CPPFLAGS = $(libfdk_aac_la_CPPFLAGS) $(PLAYER_CFLAGS)
+aac_play_LDADD = libfdk-aac.la $(PLAYER_LIBS)
+endif
+
 if EXAMPLE
-bin_PROGRAMS = aac-enc$(EXEEXT) aac-dec$(EXEEXT) xhe-aac-enc$(EXEEXT)
+bin_PROGRAMS += aac-enc$(EXEEXT) aac-dec$(EXEEXT) xhe-aac-enc$(EXEEXT)
 noinst_PROGRAMS = test-encode-decode$(EXEEXT)
 
 aac_enc_LDADD = libfdk-aac.la
@@ -620,7 +629,6 @@ libfdk_xhe_aac_la_SOURCES = \
     $(XHEAAC_ENC_SRC)
 
 EXTRA_DIST = \
-    $(top_srcdir)/aac-play.c \
     $(top_srcdir)/CMakeLists.txt \
     $(top_srcdir)/.clang-format \
     $(top_srcdir)/autogen.sh \

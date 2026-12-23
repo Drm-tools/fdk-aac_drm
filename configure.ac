@@ -13,8 +13,14 @@ AC_ARG_ENABLE([example],
                 [enable example encoding program (default is no)])],
             [example=$enableval], [example=no])
 
+AC_ARG_ENABLE([player],
+            [AS_HELP_STRING([--enable-player],
+                [build the Icecast player with libcurl and SDL2 (default is no)])],
+            [player=$enableval], [player=no])
+
 dnl Automake conditionals to set
 AM_CONDITIONAL(EXAMPLE, test x$example = xyes)
+AM_CONDITIONAL([PLAYER], [test "x$player" = xyes])
 
 dnl Checks for programs.
 AC_PROG_CC
@@ -22,6 +28,14 @@ AC_PROG_CXX
 LT_INIT
 
 AC_SEARCH_LIBS([sin], [m])
+
+AS_IF([test "x$player" = xyes], [
+    m4_ifdef([PKG_CHECK_MODULES], [
+        PKG_CHECK_MODULES([PLAYER], [libcurl >= 7.45 sdl2 >= 2.0.4])
+    ], [
+        AC_MSG_ERROR([--enable-player requires pkg-config macros. Install pkg-config and rerun autoreconf -fi.])
+    ])
+])
 
 dnl soname version to use
 dnl goes by ‘current[:revision[:age]]’ with the soname ending up as
