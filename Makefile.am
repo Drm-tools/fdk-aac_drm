@@ -620,6 +620,7 @@ libfdk_xhe_aac_la_SOURCES = \
     $(XHEAAC_ENC_SRC)
 
 EXTRA_DIST = \
+    $(top_srcdir)/aac-play.c \
     $(top_srcdir)/CMakeLists.txt \
     $(top_srcdir)/.clang-format \
     $(top_srcdir)/autogen.sh \

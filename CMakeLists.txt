@@ -62,6 +62,7 @@ include(CPack)
 
 option(BUILD_SHARED_LIBS "Build shared library" ON)
 option(BUILD_PROGRAMS "Build extra utilities" OFF)
+option(BUILD_PLAYER "Build the Icecast player (libcurl and SDL2)" OFF)
 option(FDK_AAC_INSTALL_CMAKE_CONFIG_MODULE "Install CMake package configuration file" ON)
 option(FDK_AAC_INSTALL_PKGCONFIG_MODULE "Install pkg-config .pc file" ON)
 
@@ -958,6 +959,15 @@ if(FDK_AAC_INSTALL_CMAKE_CONFIG_MODULE)
 endif()
 
 # Programs
+
+if(BUILD_PLAYER)
+  find_package(CURL 7.45 REQUIRED)
+  find_package(SDL2 2.0.4 REQUIRED CONFIG)
+  add_executable(aac-play aac-play.c)
+  target_include_directories(aac-play PRIVATE ${CURL_INCLUDE_DIRS})
+  target_link_libraries(aac-play PRIVATE fdk-aac SDL2::SDL2 ${CURL_LIBRARIES})
+  install(TARGETS aac-play RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 
 if(BUILD_PROGRAMS)
 

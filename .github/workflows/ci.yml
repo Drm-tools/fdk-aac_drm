@@ -34,14 +34,16 @@ jobs:
     steps:
       - name: Checkout sources
         uses: actions/checkout@v6
+      - name: Install player and test dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev libsdl2-dev ffmpeg
       - name: Build
         run: |
-          cmake . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_PROGRAMS=YES -DCMAKE_C_FLAGS="-Werror -Wno-stringop-overread" -DCMAKE_CXX_FLAGS="-Werror -Wno-stringop-overflow"
-          cmake --build build
+          cmake . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_PROGRAMS=YES -DBUILD_PLAYER=YES -DCMAKE_C_FLAGS="-Werror -Wno-stringop-overread" -DCMAKE_CXX_FLAGS="-Werror -Wno-stringop-overflow"
+          cmake --build build --parallel 3
       - name: Run tests
         run: |
-          sudo apt-get update && sudo apt-get install --no-install-recommends ffmpeg
           cd build
+          python3 ../test/test-player.py
           ../test/run-test.sh
 
   linux-sanitizers-gcc-autotools:
